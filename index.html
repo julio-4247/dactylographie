@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpeedType Dactylo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background: rgba(15, 23, 42, 0.85);
+            border-radius: 20px;
+            padding: 25px;
+            border: 2px solid rgba(234, 179, 8, 0.4);
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(234, 179, 8, 0.3);
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #eab308, #f59e0b);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            box-shadow: 0 6px 15px rgba(234, 179, 8, 0.5);
+            border: 2px solid rgba(234, 179, 8, 0.6);
+            overflow: hidden;
+        }
+
+        .logo-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .logo-text h1 {
+            font-size: 24px;
+            color: #eab308;
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+        }
+
+        .logo-text p {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        .stats {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .stat-box {
+            background: rgba(30, 41, 59, 0.7);
+            padding: 10px 18px;
+            border-radius: 10px;
+            border: 1px solid rgba(234, 179, 8, 0.3);
+            text-align: center;
+            min-width: 80px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .stat-box:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(234, 179, 8, 0.2);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #eab308;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .text-display {
+            background: rgba(30, 41, 59, 0.6);
+            border: 2px solid rgba(234, 179, 8, 0.3);
+            border-radius: 12px;
+            padding: 25px;
+            min-height: 150px;
+            margin-bottom: 20px;
+            font-size: 22px;
+            line-height: 1.8;
+            max-height: 300px;
+            overflow-y: auto;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .word {
+            display: inline-block;
+            margin: 0 4px;
+            padding: 4px 6px;
+            border-radius: 5px;
+            transition: all 0.2s;
+        }
+
+        .word.correct {
+            background: rgba(34, 197, 94, 0.25);
+            color: #22c55e;
+            text-shadow: 0 0 5px rgba(34, 197, 94, 0.5);
+        }
+
+        .word.incorrect {
+            background: rgba(239, 68, 68, 0.25);
+            color: #ef4444;
+            text-shadow: 0 0 5px rgba(239, 68, 68, 0.5);
+        }
+
+        .word.active {
+            background: rgba(234, 179, 8, 0.3);
+            border: 2px solid #eab308;
+            box-shadow: 0 0 10px rgba(234, 179, 8, 0.4);
+        }
+
+        .character {
+            display: inline-block;
+            transition: all 0.2s;
+        }
+
+        .character.correct {
+            color: #22c55e;
+            text-shadow: 0 0 5px rgba(34, 197, 94, 0.5);
+        }
+
+        .character.incorrect {
+            color: #ef4444;
+            text-shadow: 0 0 5px rgba(239, 68, 68, 0.5);
+        }
+
+        #user-input {
+            width: 100%;
+            height: 100px;
+            background: rgba(30, 41, 59, 0.6);
+            border: 2px solid rgba(234, 179, 8, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            color: white;
+            font-size: 20px;
+            resize: none;
+            margin-bottom: 20px;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+
+        #user-input:focus {
+            outline: none;
+            border-color: #eab308;
+            box-shadow: 0 0 20px rgba(234, 179, 8, 0.4);
+            transform: translateY(-2px);
+        }
+
+        #user-input::placeholder {
+            color: #64748b;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 10px;
+            background: rgba(30, 41, 59, 0.6);
+            border-radius: 5px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #eab308, #3b82f6);
+            width: 0%;
+            transition: width 0.3s;
+            border-radius: 5px;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 14px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #eab308, #ca8a04);
+            color: #0f172a;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(234, 179, 8, 0.5);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+    
+
+        select.btn {
+            background: rgba(30, 41, 59, 0.8);
+            color: white;
+            border: 1px solid rgba(234, 179, 8, 0.4);
+            cursor: pointer;
+            padding-right: 40px;
+        }
+
+        select.btn:hover {
+            background: rgba(30, 41, 59, 1);
+        }
+
+        .high-scores {
+            display: flex;
+            gap: 20px;
+            font-size: 13px;
+            flex-wrap: wrap;
+        }
+
+        .score-item {
+            text-align: center;
+            padding: 8px 12px;
+            background: rgba(30, 41, 59, 0.6);
+            border-radius: 8px;
+            border: 1px solid rgba(234, 179, 8, 0.2);
+        }
+
+        .score-label {
+            color: #eab308;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .score-value {
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #0f172a, #1e3a8a);
+            padding: 35px;
+            border-radius: 20px;
+            border: 3px solid #eab308;
+            max-width: 550px;
+            width: 90%;
+            text-align: center;
+            animation: modalPop 0.3s ease-out;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.7);
+        }
+
+        @keyframes modalPop {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .modal h2 {
+            color: #eab308;
+            margin-bottom: 25px;
+            font-size: 32px;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .result-box {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid rgba(234, 179, 8, 0.4);
+            transition: transform 0.3s;
+        }
+
+        .result-box:hover {
+            transform: translateY(-5px);
+        }
+
+        .result-label {
+            color: #eab308;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .result-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .new-record {
+            background: rgba(234, 179, 8, 0.25);
+            border: 1px solid #eab308;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            color: #eab308;
+            font-weight: bold;
+            font-size: 18px;
+            box-shadow: 0 0 15px rgba(234, 179, 8, 0.3);
+        }
+
+        .typing-cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1.2em;
+            background-color: #eab308;
+            margin-left: 2px;
+            animation: blink 1s infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+            }
+
+            .btn-group {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .btn {
+                flex: 1;
+                min-width: 120px;
+                justify-content: center;
+            }
+
+            .high-scores {
+                width: 100%;
+                justify-content: space-around;
+            }
+
+            .text-display {
+                font-size: 18px;
+                padding: 20px;
+            }
+
+            #user-input {
+                font-size: 18px;
+                height: 90px;
+            }
+
+            .result-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .stats {
+                justify-content: center;
+            }
+
+            .logo {
+                justify-content: center;
+            }
+
+            .btn-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+       <div class="header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <img src="images/faly.jpg" alt="Logo Speed Type">
+                </div>
+                <div class="logo-text">
+                    <h1>SPEED TYPE</h1>
+                    <p>Maîtrisez le français et la dactylographie</p>
+                </div>
+            </div>
+            <div class="stats">
+                 <button id="reset-score-btn" ></button>
+                <div class="stat-box">
+                    <span class="stat-label">⏱️ Temps</span>
+                    <div class="stat-value" id="time">60s</div>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">🏆 Points</span>
+                    <div class="stat-value" id="score">0</div>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">⚡ Vitesse</span>
+                    <div class="stat-value" id="wpm">0</div>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">🎯 Précision</span>
+                    <div class="stat-value" id="accuracy">100%</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-display" id="text-display">
+            Cliquez sur "Commencer" pour débuter votre entraînement de dactylographie.
+        </div>
+
+        <textarea id="user-input" placeholder="Commencez à taper ici..." disabled></textarea>
+
+        <div class="progress-bar-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+
+        <div class="controls">
+            <div class="btn-group">
+                <button id="start-btn" class="btn btn-primary">🚀 Commencer</button>
+                <button id="reset-btn" class="btn btn-secondary">🔄 Reset</button>
+                <select id="level-select" class="btn">
+                    <option value="easy">🟢 Facile</option>
+                    <option value="medium">🟡 Moyen</option>
+                    <option value="hard">🔴 Difficile</option>
+                </select>
+                <select id="mode-select" class="btn">
+                    <option value="words">🔤 Mots</option>
+                    <option value="sentences">📝 Phrases</option>
+                    <option value="paragraphs">📄 Paragraphes</option>
+                </select>
+                <select id="time-select" class="btn">
+                    <option value="30">⏱️ 30s</option>
+                    <option value="60" selected>⏱️ 1min</option>
+                    <option value="90">⏱️ 1min30s</option>
+                    <option value="120">⏱️ 2min</option>
+                    <option value="180">⏱️ 3min</option>
+                </select>
+            </div>
+            <div class="high-scores">
+                <div class="score-item">
+                    <div class="score-label">🟢 Facile</div>
+                    <div class="score-value" id="high-score-easy">0 pts</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-label">🟡 Moyen</div>
+                    <div class="score-value" id="high-score-medium">0 pts</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-label">🔴 Difficile</div>
+                    <div class="score-value" id="high-score-hard">0 pts</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="result-modal">
+        <div class="modal-content">
+            <h2>🏆 Résultats</h2>
+            <div id="new-record" class="new-record" style="display: none;">
+                🎉 Nouveau record !
+            </div>
+            <div class="result-grid">
+                <div class="result-box">
+                    <div class="result-label">Points totaux</div>
+                    <div class="result-value" id="final-score">0</div>
+                </div>
+                <div class="result-box">
+                    <div class="result-label">Vitesse (MPM)</div>
+                    <div class="result-value" id="final-wpm">0</div>
+                </div>
+                <div class="result-box">
+                    <div class="result-label">Précision</div>
+                    <div class="result-value" id="final-accuracy">100%</div>
+                </div>
+                <div class="result-box">
+                    <div class="result-label">Temps écoulé</div>
+                    <div class="result-value" id="final-time">0s</div>
+                </div>
+            </div>
+            <button id="close-modal" class="btn btn-primary">✨ Fermer</button>
+        </div>
+    </div>
+
+    <script>
+const content = {
+    words: {
+        easy: [
+            "le", "la", "un", "une", "de", "et", "est", "il", "elle", "chat", "chien", 
+            "maison", "porte", "table", "chaise", "pain", "eau", "feu", "air", "mer",
+            "main", "pied", "tête", "coeur", "ami", "jour", "nuit", "beau", "bon",
+            "grand", "petit", "rouge", "bleu", "vert", "noir", "blanc", "vie", "mort"
+        ],
+        medium: [
+            "ordinateur", "clavier", "souris", "écran", "programme", "fichier", "dossier",
+            "application", "fenêtre", "internet", "navigateur", "recherche", "télécharger",
+            "installer", "supprimer", "enregistrer", "imprimer", "copier", "coller",
+            "développeur", "programmation", "algorithme", "variable", "fonction", "boucle",
+            "condition", "tableau", "objet", "classe", "méthode", "paramètre", "valeur"
+        ],
+        hard: [
+            "polymorphisme", "encapsulation", "héritage", "abstraction", "interface",
+            "implémentation", "architecture", "infrastructure", "déploiement", "optimisation",
+            "synchronisation", "asynchrone", "récursivité", "itération", "concurrence",
+            "parallélisme", "cryptographie", "authentification", "autorisation", "vulnérabilité",
+            "sécurisation", "protocole", "middleware", "framework", "bibliothèque", "API"
+        ]
+    },
+    sentences: {
+        easy: [
+            "Le chat mange.",
+            "Il fait beau.",
+            "La maison est grande.",
+            "Je vais bien.",
+            "Elle aime lire.",
+            "Le soleil brille.",
+            "La porte est ouverte.",
+            "Il pleut dehors.",
+            "Le pain est chaud.",
+            "Elle chante bien.",
+            "Mon ami arrive.",
+            "La mer est bleue.",
+            "Je mange une pomme.",
+            "Le chien court vite.",
+            "La table est ronde.",
+            "Il fait froid.",
+            "Elle porte un chapeau.",
+            "Le livre est intéressant.",
+            "Je bois de l'eau.",
+            "La nuit tombe."
+        ],
+        medium: [
+            "La programmation informatique nécessite de la logique et de la créativité.",
+            "Les développeurs utilisent différents langages de programmation.",
+            "Un algorithme est une suite d'instructions pour résoudre un problème.",
+            "Les bases de données permettent de stocker des informations structurées.",
+            "Le développement web combine HTML, CSS et JavaScript pour créer des sites.",
+            "Les tests unitaires vérifient que chaque partie du code fonctionne correctement.",
+            "La documentation aide les développeurs à comprendre et utiliser le code.",
+            "Les frameworks accélèrent le développement en fournissant des outils prêts.",
+            "Le débogage est le processus de recherche et correction des erreurs.",
+            "Les API permettent à différentes applications de communiquer entre elles.",
+            "Le versionnement du code aide à suivre les modifications et collaborer.",
+            "Les méthodes agiles favorisent une approche itérative du développement.",
+            "La sécurité informatique protège les systèmes contre les cyberattaques.",
+            "Le cloud computing offre des ressources informatiques à la demande.",
+            "L'intelligence artificielle simule des capacités cognitives humaines."
+        ],
+        hard: [
+            "L'architecture microservices décompose les applications en services indépendants et déployables séparément.",
+            "Les design patterns fournissent des solutions éprouvées aux problèmes récurrents de conception logicielle.",
+            "La programmation fonctionnelle privilégie les fonctions pures et l'immuabilité des données.",
+            "Les algorithmes de cryptographie asymétrique utilisent des paires de clés publiques et privées.",
+            "L'optimisation prématurée est souvent considérée comme la racine de tous les maux en programmation.",
+            "Les systèmes distribués doivent gérer la cohérence, la disponibilité et la tolérance aux partitions.",
+            "La complexité algorithmique permet d'évaluer l'efficacité d'un algorithme en fonction de la taille des données.",
+            "Les expressions régulières offrent un moyen puissant de rechercher et manipuler des chaînes de caractères.",
+            "La compilation just-in-time améliore les performances en traduisant le code pendant l'exécution.",
+            "Les conteneurs Docker encapsulent les applications avec leurs dépendances pour faciliter le déploiement.",
+            "Le principe de responsabilité unique stipule qu'une classe ne devrait avoir qu'une seule raison de changer.",
+            "La récursivité terminale peut être optimisée par le compilateur pour éviter le débordement de pile.",
+            "Les transactions ACID garantissent l'atomicité, la cohérence, l'isolation et la durabilité des opérations.",
+            "Le typage statique détecte les erreurs de type avant l'exécution du programme.",
+            "Les générateurs permettent de créer des itérateurs personnalisés avec une syntaxe simplifiée."
+        ]
+    },
+    paragraphs: {
+        easy: [
+            "Le chat dort sur le canapé. Il ronronne doucement. La maison est calme. Le soleil entre par la fenêtre. C'est un beau jour d'été. Les oiseaux chantent dehors. Tout est paisible.",
+            "Marie aime lire des livres. Elle va souvent à la bibliothèque. Ses livres préférés sont les romans. Elle lit tous les soirs avant de dormir. La lecture la rend heureuse.",
+            "Le jardin est plein de fleurs. Les roses sont rouges. Les marguerites sont blanches. Les abeilles butinent. Le jardinier arrose les plantes. L'herbe est verte et fraîche.",
+            "Paul joue au football. Il court vite sur le terrain. Ses amis jouent avec lui. Ils marquent un but. Tout le monde applaudit. Le jeu est amusant."
+        ],
+        medium: [
+            "La programmation informatique est un domaine en constante évolution. Les développeurs doivent continuellement apprendre de nouvelles technologies et méthodes. Les langages de programmation évoluent pour répondre aux besoins changeants. La formation continue est essentielle pour rester compétitif dans ce secteur. Les entreprises recherchent des professionnels capables de s'adapter rapidement.",
+            "Le développement web moderne utilise de nombreux outils et frameworks. React, Vue et Angular sont des bibliothèques JavaScript populaires. Elles permettent de créer des interfaces utilisateur dynamiques. Le développement backend nécessite la connaissance de bases de données. L'intégration de ces technologies crée des applications web complètes et performantes.",
+            "Les tests logiciels garantissent la qualité du code produit. Les tests unitaires vérifient le fonctionnement des composants individuels. Les tests d'intégration valident l'interaction entre les modules. Les tests de bout en bout simulent le comportement des utilisateurs. Une bonne couverture de tests réduit les bugs en production.",
+            "La sécurité informatique est cruciale dans le développement moderne. Les développeurs doivent protéger les données sensibles des utilisateurs. Le chiffrement des informations empêche les accès non autorisés. Les authentifications multifacteurs renforcent la protection des comptes. La vigilance constante est nécessaire face aux nouvelles menaces."
+        ],
+        hard: [
+            "L'architecture microservices représente un paradigme architectural où les applications sont décomposées en services indépendants et spécialisés. Chaque microservice gère une fonctionnalité métier spécifique et communique avec les autres via des API bien définies. Cette approche offre une scalabilité horizontale, facilite le déploiement continu et permet aux équipes de travailler de manière autonome. Cependant, elle introduit également des défis en termes de coordination, de cohérence des données et de complexité opérationnelle.",
+            "La programmation fonctionnelle constitue un paradigme qui traite le calcul comme l'évaluation de fonctions mathématiques. Elle évite les états mutables et les effets de bord, privilégiant l'immuabilité et la composition de fonctions. Les concepts fondamentaux incluent les fonctions pures, les fonctions d'ordre supérieur et la récursivité. Ce paradigme facilite le raisonnement sur le code, améliore la testabilité et se prête naturellement au calcul parallèle.",
+            "Les algorithmes de consensus distribués permettent à plusieurs noeuds d'un système de s'accorder sur une valeur commune malgré les défaillances. Paxos et Raft sont deux algorithmes largement utilisés pour résoudre ce problème. Ils garantissent la cohérence dans les systèmes répartis tout en tolérant certaines pannes. La compréhension de ces mécanismes est essentielle pour concevoir des architectures distribuées robustes et fiables.",
+            "L'optimisation des performances nécessite une compréhension approfondie des caractéristiques du système. Le profilage permet d'identifier les goulots d'étranglement et les sections critiques du code. Les techniques d'optimisation incluent la mise en cache, la parallélisation et l'amélioration des algorithmes. Il est crucial de mesurer l'impact de chaque optimisation pour éviter les efforts inutiles. L'équilibre entre lisibilité du code et performance doit être soigneusement considéré."
+        ]
+    }
+};
+
+const elements = {
+    textDisplay: document.getElementById('text-display'),
+    userInput: document.getElementById('user-input'),
+    startBtn: document.getElementById('start-btn'),
+    resetBtn: document.getElementById('reset-btn'),
+    resetScoreBtn: document.getElementById('reset-score-btn'),
+    levelSelect: document.getElementById('level-select'),
+    modeSelect: document.getElementById('mode-select'),
+    timeSelect: document.getElementById('time-select'),
+    timeDisplay: document.getElementById('time'),
+    scoreDisplay: document.getElementById('score'),
+    wpmDisplay: document.getElementById('wpm'),
+    accuracyDisplay: document.getElementById('accuracy'),
+    progressBar: document.getElementById('progress-bar'),
+    modal: document.getElementById('result-modal'),
+    finalScore: document.getElementById('final-score'),
+    finalWpm: document.getElementById('final-wpm'),
+    finalAccuracy: document.getElementById('final-accuracy'),
+    finalTime: document.getElementById('final-time'),
+    closeModal: document.getElementById('close-modal'),
+    highScoreEasy: document.getElementById('high-score-easy'),
+    highScoreMedium: document.getElementById('high-score-medium'),
+    highScoreHard: document.getElementById('high-score-hard'),
+    newRecord: document.getElementById('new-record')
+};
+
+const gameState = {
+    timer: null,
+    timeLeft: 60,
+    maxTime: 60,
+    isPlaying: false,
+    currentText: '',
+    currentLevel: 'easy',
+    currentMode: 'sentences',
+    correctWords: 0,
+    totalWords: 0,
+    score: 0,
+    startTime: null,
+    availableContent: [],
+    totalCorrectCharacters: 0,
+    totalTypedCharacters: 0,
+    completedWords: [],
+    currentWordIndex: 0,
+    highScores: {
+        easy: JSON.parse(localStorage.getItem('typingHighScores_easy')) || 0,
+        medium: JSON.parse(localStorage.getItem('typingHighScores_medium')) || 0,
+        hard: JSON.parse(localStorage.getItem('typingHighScores_hard')) || 0
+    }
+};
+
+// Charger les préférences sauvegardées
+function loadPreferences() {
+    const savedLevel = localStorage.getItem('typingLevel');
+    const savedMode = localStorage.getItem('typingMode');
+    const savedTime = localStorage.getItem('typingTime');
+    
+    if (savedLevel) {
+        elements.levelSelect.value = savedLevel;
+        gameState.currentLevel = savedLevel;
+    }
+    
+    if (savedMode) {
+        elements.modeSelect.value = savedMode;
+        gameState.currentMode = savedMode;
+    }
+    
+    if (savedTime) {
+        elements.timeSelect.value = savedTime;
+        gameState.maxTime = parseInt(savedTime);
+        gameState.timeLeft = gameState.maxTime;
+    }
+}
+
+// Sauvegarder les préférences
+function savePreferences() {
+    localStorage.setItem('typingLevel', gameState.currentLevel);
+    localStorage.setItem('typingMode', gameState.currentMode);
+    localStorage.setItem('typingTime', gameState.maxTime.toString());
+}
+
+function init() {
+    gameState.maxTime = parseInt(elements.timeSelect.value);
+    gameState.timeLeft = gameState.maxTime;
+    loadText();
+    elements.userInput.value = '';
+    elements.userInput.disabled = true;
+    gameState.score = 0;
+    gameState.correctWords = 0;
+    gameState.totalWords = 0;
+    gameState.totalCorrectCharacters = 0;
+    gameState.totalTypedCharacters = 0;
+    gameState.completedWords = [];
+    gameState.currentWordIndex = 0;
+    updateDisplay();
+    displayHighScores();
+}
+
+function loadText() {
+    gameState.currentLevel = elements.levelSelect.value;
+    gameState.currentMode = elements.modeSelect.value;
+
+    if (gameState.availableContent.length === 0) {
+        gameState.availableContent = [...content[gameState.currentMode][gameState.currentLevel]];
+    }
+
+    if (gameState.currentMode === 'words') {
+        const wordCount = gameState.currentLevel === 'easy' ? 15 : gameState.currentLevel === 'medium' ? 12 : 10;
+        const selectedWords = [];
+        for (let i = 0; i < wordCount; i++) {
+            const randomIndex = Math.floor(Math.random() * gameState.availableContent.length);
+            selectedWords.push(gameState.availableContent[randomIndex]);
+            gameState.availableContent.splice(randomIndex, 1);
+            if (gameState.availableContent.length === 0) {
+                gameState.availableContent = [...content[gameState.currentMode][gameState.currentLevel]];
+            }
+        }
+        gameState.currentText = selectedWords.join(' ');
+    } else {
+        const randomIndex = Math.floor(Math.random() * gameState.availableContent.length);
+        gameState.currentText = gameState.availableContent[randomIndex];
+        gameState.availableContent.splice(randomIndex, 1);
+    }
+
+    displayText();
+}
+
+function displayText() {
+    elements.textDisplay.innerHTML = '';
+    const words = gameState.currentText.split(' ');
+    
+    words.forEach((word, index) => {
+        const wordSpan = document.createElement('span');
+        wordSpan.className = 'word';
+        wordSpan.textContent = word + (index < words.length - 1 ? ' ' : '');
+        elements.textDisplay.appendChild(wordSpan);
+    });
+
+    gameState.totalWords = words.length;
+    gameState.completedWords = new Array(words.length).fill(false);
+    gameState.currentWordIndex = 0;
+    elements.userInput.value = '';
+}
+
+function updateDisplay() {
+    elements.timeDisplay.textContent = `${gameState.timeLeft}s`;
+    elements.scoreDisplay.textContent = gameState.score;
+    
+    const elapsed = gameState.maxTime - gameState.timeLeft;
+    const wpm = elapsed > 0 ? Math.round((gameState.correctWords / elapsed) * 60) : 0;
+    
+    // Calculer la précision basée sur les caractères
+    const accuracy = gameState.totalTypedCharacters > 0 
+        ? Math.round((gameState.totalCorrectCharacters / gameState.totalTypedCharacters) * 100) 
+        : 100;
+    
+    elements.wpmDisplay.textContent = wpm;
+    elements.accuracyDisplay.textContent = `${accuracy}%`;
+    elements.progressBar.style.width = `${((gameState.maxTime - gameState.timeLeft) / gameState.maxTime) * 100}%`;
+}
+
+function displayHighScores() {
+    elements.highScoreEasy.textContent = `${gameState.highScores.easy} pts`;
+    elements.highScoreMedium.textContent = `${gameState.highScores.medium} pts`;
+    elements.highScoreHard.textContent = `${gameState.highScores.hard} pts`;
+}
+
+function resetScores() {
+    if (confirm("Êtes-vous sûr de vouloir remettre à zéro tous les scores ?")) {
+        gameState.highScores = {
+            easy: 0,
+            medium: 0,
+            hard: 0
+        };
+        
+        localStorage.removeItem('typingHighScores_easy');
+        localStorage.removeItem('typingHighScores_medium');
+        localStorage.removeItem('typingHighScores_hard');
+        
+        displayHighScores();
+        
+        const utterance = new SpeechSynthesisUtterance("Scores remis à zéro");
+        utterance.lang = 'fr-FR';
+        window.speechSynthesis.speak(utterance);
+    }
+}
+
+function startGame() {
+    if (gameState.isPlaying) return;
+    
+    gameState.isPlaying = true;
+    gameState.startTime = Date.now();
+    elements.userInput.disabled = false;
+    elements.userInput.focus();
+    elements.startBtn.disabled = true;
+    elements.levelSelect.disabled = true;
+    elements.modeSelect.disabled = true;
+    elements.timeSelect.disabled = true;
+
+    gameState.timer = setInterval(() => {
+        gameState.timeLeft--;
+        updateDisplay();
+
+        if (gameState.timeLeft <= 0) {
+            endGame();
+        }
+    }, 1000);
+}
+
+function endGame() {
+    clearInterval(gameState.timer);
+    gameState.isPlaying = false;
+    elements.userInput.disabled = true;
+    elements.startBtn.disabled = false;
+    elements.levelSelect.disabled = false;
+    elements.modeSelect.disabled = false;
+    elements.timeSelect.disabled = false;
+
+    const elapsed = gameState.maxTime - gameState.timeLeft;
+    const wpm = elapsed > 0 ? Math.round((gameState.correctWords / elapsed) * 60) : 0;
+    
+    // Calculer la précision finale
+    const accuracy = gameState.totalTypedCharacters > 0 
+        ? Math.round((gameState.totalCorrectCharacters / gameState.totalTypedCharacters) * 100) 
+        : 0;
+
+    elements.finalScore.textContent = gameState.score;
+    elements.finalWpm.textContent = wpm;
+    elements.finalAccuracy.textContent = `${accuracy}%`;
+    elements.finalTime.textContent = `${elapsed}s`;
+
+    const isNewRecord = gameState.score > gameState.highScores[gameState.currentLevel];
+    if (isNewRecord) {
+        gameState.highScores[gameState.currentLevel] = gameState.score;
+        localStorage.setItem(`typingHighScores_${gameState.currentLevel}`, gameState.score);
+        displayHighScores();
+        elements.newRecord.style.display = 'block';
+
+        const utterance = new SpeechSynthesisUtterance("Félicitations ! Nouveau record !");
+        utterance.lang = 'fr-FR';
+        window.speechSynthesis.speak(utterance);
+    } else {
+        elements.newRecord.style.display = 'none';
+        
+        const utterance = new SpeechSynthesisUtterance("Le temps est écoulé");
+        utterance.lang = 'fr-FR';
+        window.speechSynthesis.speak(utterance);
+    }
+
+    elements.modal.classList.add('show');
+}
+
+function checkInput() {
+    if (!gameState.isPlaying) return;
+
+    const input = elements.userInput.value;
+    const words = gameState.currentText.split(' ');
+    const inputWords = input.trim().split(' ');
+    const wordElements = elements.textDisplay.querySelectorAll('.word');
+
+    // Réinitialiser les classes visuelles
+    wordElements.forEach(el => {
+        el.classList.remove('active');
+    });
+
+    let correctWords = 0;
+    let totalCorrectChars = 0;
+    let totalTypedChars = input.length;
+
+    // Vérifier chaque mot
+    for (let i = 0; i < words.length; i++) {
+        const currentWord = inputWords[i] || '';
+        const targetWord = words[i];
+        
+        // Si le mot est en cours de saisie
+        if (i === inputWords.length - 1 && !input.endsWith(' ')) {
+            wordElements[i].classList.add('active');
+            
+            // Ne pas valider le mot en cours
+            if (!gameState.completedWords[i]) {
+                // Pas encore validé
+            }
+        } 
+        // Si le mot est complété (suivi d'un espace ou dernier mot avec espace)
+        else if (i < inputWords.length) {
+            if (!gameState.completedWords[i]) {
+                // Première validation du mot
+                if (currentWord === targetWord) {
+                    wordElements[i].classList.add('correct');
+                    gameState.completedWords[i] = true;
+                    gameState.score += 4; // 4 points par mot correct
+                    correctWords++;
+                    totalCorrectChars += targetWord.length;
+                } else {
+                    wordElements[i].classList.add('incorrect');
+                    gameState.completedWords[i] = false;
+                }
+            } else if (gameState.completedWords[i]) {
+                // Mot déjà validé comme correct
+                wordElements[i].classList.add('correct');
+                correctWords++;
+                totalCorrectChars += targetWord.length;
+            }
+        }
+    }
+
+    gameState.correctWords = correctWords;
+    gameState.totalCorrectCharacters = totalCorrectChars;
+    gameState.totalTypedCharacters = totalTypedChars;
+
+    // Charger un nouveau texte si tous les mots sont complétés
+    const allWordsCompleted = gameState.completedWords.every(status => status !== undefined);
+    const hasSpace = input.endsWith(' ');
+    
+    if (allWordsCompleted && inputWords.length >= words.length && hasSpace) {
+        if (gameState.availableContent.length > 0) {
+            loadText();
+        } else {
+            gameState.availableContent = [...content[gameState.currentMode][gameState.currentLevel]];
+            loadText();
+        }
+    }
+
+    updateDisplay();
+}
+
+// Événements
+elements.startBtn.addEventListener('click', startGame);
+
+elements.resetBtn.addEventListener('click', () => {
+    if (gameState.isPlaying) {
+        clearInterval(gameState.timer);
+        gameState.isPlaying = false;
+    }
+    init();
+});
+
+elements.resetScoreBtn.addEventListener('click', resetScores);
+
+elements.levelSelect.addEventListener('change', () => {
+    gameState.currentLevel = elements.levelSelect.value;
+    gameState.availableContent = [];
+    savePreferences();
+    init();
+});
+
+elements.modeSelect.addEventListener('change', () => {
+    gameState.currentMode = elements.modeSelect.value;
+    gameState.availableContent = [];
+    savePreferences();
+    init();
+});
+
+elements.timeSelect.addEventListener('change', () => {
+    gameState.maxTime = parseInt(elements.timeSelect.value);
+    gameState.timeLeft = gameState.maxTime;
+    savePreferences();
+    updateDisplay();
+});
+
+elements.userInput.addEventListener('input', checkInput);
+
+elements.closeModal.addEventListener('click', () => {
+    elements.modal.classList.remove('show');
+    init();
+});
+
+elements.userInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !gameState.isPlaying) {
+        e.preventDefault();
+        startGame();
+    }
+});
+
+// Initialisation
+window.addEventListener('load', () => {
+    loadPreferences();
+    init();
+});
+    </script>
+</body>
+</html>
